@@ -78,7 +78,7 @@ BLOAT_EX=(
   com.tcl.ui_mediaCenter
   com.tcl.useragreement
   com.tcl.usercenter
-  com.tcl.versionUpdateApp
+  com.tcl.versionUpdateApp # this disable OTA updates (.zip using the USB)
   com.tcl.waterfall.overseas
   com.tcl.xian.StartandroidService
 )
