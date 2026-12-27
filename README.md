@@ -7,5 +7,5 @@ This script is based on the work from https://github.com/mickaelmendes50/optimiz
 
 ## How to run
 ```
-curl -s https://raw.githubusercontent.com/robinlennox/tcl-debloat/main/tcl.sh -o tcl.sh; bash tcl.sh
+curl -s https://raw.githubusercontent.com/M0Rf30/tcl-debloat/main/tcl.sh -o tcl.sh; bash tcl.sh
 ```

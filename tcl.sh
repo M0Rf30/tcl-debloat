@@ -28,8 +28,6 @@ BLOAT=(
   com.google.android.apps.nbu.smartconnect.tv
   com.google.android.apps.tv.dreamx
   com.google.android.feedback
-  com.google.android.gms
-  com.google.android.gsf
   com.google.android.inputmethod.latin
   com.google.android.katniss
   com.google.android.marvin.talkback
@@ -78,9 +76,15 @@ BLOAT_EX=(
   com.tcl.ui_mediaCenter
   com.tcl.useragreement
   com.tcl.usercenter
-  com.tcl.versionUpdateApp # this disable OTA updates (.zip using the USB)
   com.tcl.waterfall.overseas
   com.tcl.xian.StartandroidService
+)
+
+# Never disabled, only re-enabled by --enable (older versions disabled them)
+KEEP=(
+  com.google.android.gms
+  com.google.android.gsf
+  com.tcl.versionUpdateApp # needed for OTA updates (.zip using the USB)
 )
 
 # -----------------------------------------------------------------------------
@@ -174,6 +178,7 @@ if [ "$ACTION" = "disable" ]; then
 elif [ "$ACTION" = "enable" ]; then
   process_packages enable "${BLOAT[@]}"
   process_packages enable "${BLOAT_EX[@]}"
+  process_packages enable "${KEEP[@]}"
 fi
 
 echo "Done."
