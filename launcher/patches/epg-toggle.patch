@@ -1,0 +1,95 @@
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
+index 3a199a5..71d30ca 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
+@@ -153,6 +153,7 @@ public class HomeKeyService extends AccessibilityService {
+         handler.removeCallbacks(recheckRedirect);
+         handler.removeCallbacks(stockHomeBack);
+         RemoteKeys.frontPackage = "";
++        RemoteKeys.frontActivity = "";
+         RemoteKeys.release(this);
+         stopWaitingForUnlock();
+         if (screenOnReceiver != null) unregisterReceiver(screenOnReceiver);
+@@ -365,6 +366,7 @@ public class HomeKeyService extends AccessibilityService {
+                 ComponentName window = new ComponentName(event.getPackageName().toString(), event.getClassName().toString());
+                 getPackageManager().getActivityInfo(window, 0);
+                 RemoteKeys.frontPackage = window.getPackageName();
++                RemoteKeys.frontActivity = window.getPackageName() + "/" + window.getClassName();
+             } catch (PackageManager.NameNotFoundException notAnActivity) {
+                 // a dialog, panel or overlay: the app under it is still in front
+             }
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java b/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
+index 9256ccc..5783bbd 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/RemoteKeys.java
+@@ -168,9 +168,23 @@ final class RemoteKeys {
+     static String guidePackage(String target) {
+         if (target == null || !target.startsWith("guide:")) return null;
+         String pkg = target.substring(6).trim();
++        int slash = pkg.indexOf('/');
++        if (slash >= 0) pkg = pkg.substring(0, slash).trim();
+         return pkg.isEmpty() ? null : pkg;
+     }
+ 
++    /**
++     * The guide's own screen in a "guide:<package>/<activity>" target, as "package/full.class.Name", or null. The
++     * guide shares its package with Live TV, so only the activity tells a "front:" entry that the guide is open.
++     */
++    static String guideActivity(String target) {
++        String pkg = guidePackage(target);
++        int slash = pkg == null ? -1 : target.indexOf('/');
++        String cls = slash < 0 ? "" : target.substring(slash + 1).trim();
++        if (cls.isEmpty()) return null;
++        return pkg + "/" + (cls.startsWith(".") ? pkg + cls : cls);
++    }
++
+     /**
+      * True when a tap's target is the app already in front ("package" or "package/.Activity"), so its "front:"
+      * entry applies instead. Inputs and action words never match.
+@@ -186,9 +200,14 @@ final class RemoteKeys {
+ 
+     /** A tap's target for both helpers: its "front:" entry while the button's own app is in front, else the usual one. */
+     static String tap(String target, String alt) {
+-        return alt != null && inFront(target, frontPackage) ? alt : target;
++        if (alt == null) return target;
++        String guide = guideActivity(target);
++        return (guide != null ? guide.equals(frontActivity) : inFront(target, frontPackage)) ? alt : target;
+     }
+ 
++    /** The activity in front as "package/full.class.Name", kept together with frontPackage. */
++    static String frontActivity = "";
++
+     /** Created on first use: building a Handler while the class loads breaks the JVM tests. */
+     private static Presses presses;
+ 
+diff --git a/launcher/app/src/test/java/com/gathin/tvhome/RemoteKeysTest.java b/launcher/app/src/test/java/com/gathin/tvhome/RemoteKeysTest.java
+index c5a130a..0039095 100644
+--- a/launcher/app/src/test/java/com/gathin/tvhome/RemoteKeysTest.java
++++ b/launcher/app/src/test/java/com/gathin/tvhome/RemoteKeysTest.java
+@@ -53,6 +53,26 @@ public class RemoteKeysTest {
+         }
+     }
+ 
++    @Test public void guideTargetWithItsActivityTogglesOnlyOverTheGuide() {
++        String guide = "guide:com.tcl.tv/com.tcl.epg.EpgProActivity";
++        assertEquals("com.tcl.tv", RemoteKeys.guidePackage(guide));
++        assertEquals("com.tcl.tv/com.tcl.tv.Epg", RemoteKeys.guideActivity("guide:com.tcl.tv/.Epg"));
++        assertNull(RemoteKeys.guideActivity("guide:com.tcl.tv"));
++        assertNull(RemoteKeys.guideActivity("com.tcl.tv/.Epg"));
++        String beforePackage = RemoteKeys.frontPackage, beforeActivity = RemoteKeys.frontActivity;
++        try {
++            RemoteKeys.frontPackage = "com.tcl.tv";
++            RemoteKeys.frontActivity = "com.tcl.tv/com.tcl.tv.TVActivity";
++            assertEquals(guide, RemoteKeys.tap(guide, "back"));
++            RemoteKeys.frontActivity = "com.tcl.tv/com.tcl.epg.EpgProActivity";
++            assertEquals("back", RemoteKeys.tap(guide, "back"));
++            assertEquals(guide, RemoteKeys.tap(guide, null));
++        } finally {
++            RemoteKeys.frontPackage = beforePackage;
++            RemoteKeys.frontActivity = beforeActivity;
++        }
++    }
++
+     @Test public void frontEntriesAreReadApartFromTheRest() {
+         List<String> entries = Arrays.asList("172:com.vt.tv.tvcenter", "front:172:guide:com.vt.tv.tvcenter",
+                 "front:scan:490:com.wbd.hbomax", "hold:172:a.b");

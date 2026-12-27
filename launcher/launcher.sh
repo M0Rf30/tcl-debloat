@@ -23,7 +23,9 @@ build() {
   mkdir -p "$SRC" "$ANDROID_USER_HOME"
   [ -d "$SRC/.git" ] || git init -q "$SRC"
   git -C "$SRC" fetch -q --depth 1 "$REPO_URL" "$COMMIT"
-  git -C "$SRC" checkout -q --detach "$COMMIT"
+  # -f drops the patches of the previous build, and any other edit made in SRC
+  git -C "$SRC" checkout -q -f --detach "$COMMIT"
+  git -C "$SRC" apply "$HERE"/patches/*.patch
   (cd "$SRC/launcher" && ./gradlew testReleaseUnitTest assembleRelease --console=plain)
   echo "Built $APK"
 }

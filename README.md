@@ -25,6 +25,8 @@ Packages disabled by older versions of the script are not recorded: use `--enabl
 ## Launcher
 `launcher/` rebuilds the [CleanYourTV](https://github.com/Gathin23/cleanyourtv) launcher from a fixed upstream commit and installs it with the settings in `launcher/config.json`: dock, remote buttons and TV guide. The settings are tested on `G03_4K_GB`, firmware `V8-R51MT05-LF1V652`.
 
+The patches in `launcher/patches/` are applied before building. `epg-toggle.patch` lets the EPG button close the TV guide as well as open it.
+
 Building needs git, a JDK from 17 to 22, and the Android SDK with `platforms;android-34` and `build-tools;34.0.0`:
 ```
 ANDROID_HOME=~/Android/Sdk launcher/launcher.sh build
