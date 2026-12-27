@@ -65,6 +65,7 @@ BLOAT_EX=(
   com.tcl.guard
   com.tcl.hearaid
   com.tcl.keyhelp
+  com.tcl.logkit
   com.tcl.messagebox
   com.tcl.micmanager
   com.tcl.notereminder
@@ -73,6 +74,7 @@ BLOAT_EX=(
   com.tcl.smartalexa
   com.tcl.t_solo
   com.tcl.tcl_bt_rcu_service # although the name, seems not related to rc auto-pair
+  com.tcl.ttvs # TCL telemetry, also provides casting from the TCL phone app
   com.tcl.tv.tclhome_passive
   com.tcl.ui_mediaCenter
   com.tcl.useragreement
