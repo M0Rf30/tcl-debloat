@@ -21,5 +21,6 @@
     "4099:org.xbmc.kodi",
     "scan:752:org.xbmc.kodi",
     "4001:guide:com.tcl.tv"
-  ]
+  ],
+  "boot_to_live_tv": true
 }
