@@ -21,7 +21,9 @@
     "4099:org.xbmc.kodi",
     "scan:752:org.xbmc.kodi",
     "4001:guide:com.tcl.tv/com.tcl.epg.EpgProActivity",
-    "front:4001:back"
+    "front:4001:back",
+    "KEYCODE_HOME:com.gathin.tvhome",
+    "front:KEYCODE_HOME:com.tcl.tv"
   ],
   "boot_to_live_tv": true
 }
