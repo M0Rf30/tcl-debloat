@@ -1,0 +1,25 @@
+{
+  "dock_apps": [
+    "com.tcl.tv",
+    "org.smarttube.stable",
+    "org.xbmc.kodi"
+  ],
+  "live_tv_package": "com.tcl.tv",
+  "app_library": true,
+  "settings_key_keycodes": [
+    83,
+    4020,
+    4077
+  ],
+  "settings_key_panel": true,
+  "consume_volume_keys": true,
+  "app_keys": [
+    "4065:org.smarttube.stable",
+    "scan:569:org.smarttube.stable",
+    "4062:org.xbmc.kodi",
+    "scan:758:org.xbmc.kodi",
+    "4099:org.xbmc.kodi",
+    "scan:752:org.xbmc.kodi",
+    "4001:guide:com.tcl.tv"
+  ]
+}
